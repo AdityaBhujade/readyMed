@@ -43,22 +43,22 @@ export function DashboardPage() {
         <Button to="/profile-setup" variant="secondary" size="sm">Edit profile</Button>
       </div>
 
-      {/* Profile Completion Banner */}
-      <div className="bg-gradient-to-br from-teal-50 to-green-50 border border-teal-100 rounded-[14px] p-5 md:p-6 flex flex-col md:flex-row items-center gap-[18px] mb-7">
-        <div className="font-serif text-[36px] text-teal-700 leading-none">{completionPercentage}%</div>
-        <div className="flex-1 w-full text-center md:text-left">
-          <div className="text-sm font-semibold text-teal-700 mb-1.5">Profile completion</div>
-          <div className="h-1.5 w-full bg-teal-100 rounded-full mb-1 overflow-hidden">
-            <div className="h-full bg-teal-600 rounded-full transition-all duration-500" style={{ width: `${completionPercentage}%` }}></div>
+      {/* Profile Completion Banner — hidden when 100% */}
+      {completionPercentage < 100 && (
+        <div className="bg-gradient-to-br from-teal-50 to-green-50 border border-teal-100 rounded-[14px] p-5 md:p-6 flex flex-col md:flex-row items-center gap-[18px] mb-7">
+          <div className="font-serif text-[36px] text-teal-700 leading-none">{completionPercentage}%</div>
+          <div className="flex-1 w-full text-center md:text-left">
+            <div className="text-sm font-semibold text-teal-700 mb-1.5">Profile completion</div>
+            <div className="h-1.5 w-full bg-teal-100 rounded-full mb-1 overflow-hidden">
+              <div className="h-full bg-teal-600 rounded-full transition-all duration-500" style={{ width: `${completionPercentage}%` }}></div>
+            </div>
+            <div className="text-xs text-teal-600">
+              Upload a photo and resume to reach 100% — complete profiles get 3× more views.
+            </div>
           </div>
-          <div className="text-xs text-teal-600">
-            {completionPercentage === 100 
-              ? 'Your profile is fully complete! Great job.' 
-              : 'Upload a photo and resume to reach 100% — complete profiles get 3× more views.'}
-          </div>
+          <Button to="/profile-setup#step6" variant="primary" size="sm" className="w-full md:w-auto">Complete profile &rarr;</Button>
         </div>
-        <Button to="/profile-setup#step6" variant="primary" size="sm" className="w-full md:w-auto">Complete profile &rarr;</Button>
-      </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mb-7">

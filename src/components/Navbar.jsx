@@ -1,8 +1,42 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useAppContext } from '../context/AppContext'
 
 export function Navbar({ variant = 'public' }) {
   const location = useLocation()
+  const { currentUser } = useAppContext()
+  const [profilePhoto, setProfilePhoto] = useState(null)
+  const [profileComplete, setProfileComplete] = useState(false)
+
+  useEffect(() => {
+    const saved = localStorage.getItem('mockProfilePhoto')
+    setProfilePhoto(saved || null)
+    const hasPhoto = !!saved
+    const hasResume = !!localStorage.getItem('mockResumeFilename')
+    setProfileComplete(hasPhoto && hasResume) // 100% = base 85 + photo 7 + resume 8
+  }, [location])
+
+  const getInitials = (name) => {
+    if (!name) return '?'
+    return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
+  }
+
+  function UserAvatar({ colorClass = 'bg-teal-100 text-teal-700' }) {
+    if (profilePhoto) {
+      return (
+        <img
+          src={profilePhoto}
+          alt="Profile"
+          className="w-[34px] h-[34px] rounded-full object-cover border border-teal-100"
+        />
+      )
+    }
+    return (
+      <div className={`w-[34px] h-[34px] rounded-full ${colorClass} flex items-center justify-center text-sm font-semibold`}>
+        {getInitials(currentUser?.name)}
+      </div>
+    )
+  }
   
   const getLinkClass = (path) => {
     const isActive = location.pathname.startsWith(path)
@@ -20,13 +54,17 @@ export function Navbar({ variant = 'public' }) {
           </Link>
           <div className="flex items-center gap-1.5">
             <Link to="/jobs" className={getLinkClass('/jobs')}>Find Jobs</Link>
-            <Link to="/dashboard" className={getLinkClass('/dashboard')}>Dashboard</Link>
+            {profileComplete && (
+              <Link to="/dashboard" className={getLinkClass('/dashboard')}>Dashboard</Link>
+            )}
           </div>
           <div className="flex items-center gap-3">
             <button className="relative w-8 h-8 rounded-full border border-border flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors">
               🔔<span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral-200 border-2 border-white"></span>
             </button>
-            <div className="w-[34px] h-[34px] rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-sm font-semibold">SK</div>
+            <Link to="/profile-setup">
+              <UserAvatar colorClass="bg-teal-100 text-teal-700" />
+            </Link>
           </div>
         </div>
       </nav>
@@ -48,7 +86,7 @@ export function Navbar({ variant = 'public' }) {
           <div className="flex items-center gap-3">
             <Link to="/recruiter/post-job" className="px-4 py-[7px] text-[13px] font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors">Post Job</Link>
             <button className="w-8 h-8 rounded-full border border-border flex items-center justify-center text-gray-500 hover:bg-gray-50">🔔</button>
-            <div className="w-[34px] h-[34px] rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-semibold">HR</div>
+            <UserAvatar colorClass="bg-blue-100 text-blue-700" />
           </div>
         </div>
       </nav>
